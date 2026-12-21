@@ -62,6 +62,16 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px;borde
 <button class="warn" onclick="resetEval()">Limpiar evaluaciones</button>
 </div>
 </section>
+<section class="panel no-print" id="dossierPanel">
+<h2 style="font-size:17px;margin:0 0 8px">Expedientes de auditoría</h2>
+<p class="small muted" style="margin:0 0 10px">Cada inspección se guarda automáticamente en este dispositivo, incluyendo respuestas, observaciones y fotografías.</p>
+<div class="toolbar">
+ <div><label>Expediente guardado</label><select id="savedRecords"><option value="">Inspección actual</option></select></div>
+ <div style="display:flex;align-items:end;gap:8px"><button type="button" onclick="newRecord()">Nueva auditoría</button><button type="button" class="secondary" onclick="loadSelectedRecord()">Abrir</button></div>
+ <div style="display:flex;align-items:end;gap:8px"><button type="button" class="warn" onclick="deleteSelectedRecord()">Eliminar expediente</button><span id="saveStatus" class="small muted" role="status">Guardado automático activándose…</span></div>
+</div>
+<p class="small muted" style="margin:10px 0 0">Los expedientes quedan en el almacenamiento del navegador de este iPhone. Para trasladarlos a otro dispositivo, exporta el respaldo JSON. La sincronización entre usuarios o equipos requiere una base de datos en la nube.</p>
+</section>
 <section class="panel">
 <h2 style="font-size:17px;margin:0 0 12px">Resumen de la inspección</h2>
 <div class="cards">
@@ -103,7 +113,21 @@ sourceData.forEach((s,si)=>s.items.forEach((name,ii)=>{
  items.push({id:si+"-"+ii,area:s.area,name,weight:w,result:"",certificate:si===0?"": "NA",note:"",photo:""});
 }));
 const $=id=>document.getElementById(id);
-function init(){sourceData.forEach(s=>{let o=document.createElement("option");o.value=s.area;o.textContent=s.area;$("areaFilter").appendChild(o)});render();recalc()}
+let db=null, activeRecordId=null, saveTimer=null, saving=false;
+const DB_NAME="PMP_HGM_AUDITORIAS", DB_VERSION=1, STORE="records";
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Este navegador no permite almacenamiento local avanzado.'));return}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function setSaveStatus(t){const el=$("saveStatus");if(el)el.textContent=t}
+function currentRecord(){return {id:activeRecordId||('pmp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),updatedAt:new Date().toISOString(),metadata:metadata(),items:items.map(x=>({...x}))}}
+function saveNow(){if(!db)return Promise.resolve();const rec=currentRecord();activeRecordId=rec.id;return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rec);tx.oncomplete=()=>{localStorage.setItem('pmp_hgm_active',activeRecordId);setSaveStatus('Guardado automáticamente · '+new Date().toLocaleTimeString());refreshRecordList();resolve()};tx.onerror=()=>{setSaveStatus('Error al guardar. Exporta un respaldo JSON.');reject(tx.error)}})}
+function scheduleSave(){if(!db)return;setSaveStatus('Guardando…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveNow().catch(()=>{}),350)}
+function getAllRecords(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+async function refreshRecordList(){if(!db)return;try{const records=(await getAllRecords()).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));const sel=$("savedRecords");if(!sel)return;const current=sel.value;sel.innerHTML='<option value="">Inspección actual</option>'+records.map(r=>{const m=r.metadata||{};const label=[m.hotel||'Hotel sin nombre',m.date||'Sin fecha',m.auditor||'Sin auditor'].join(' · ');return `<option value="${esc(r.id)}">${esc(label)}</option>`}).join('');if(records.some(r=>r.id===current))sel.value=current;else if(activeRecordId)sel.value=activeRecordId}catch(e){setSaveStatus('No se pudo listar los expedientes')}}
+function applyMetadata(m){if(!m)return;Object.entries(m).forEach(([k,v])=>{const el=$(k);if(el)el.value=v??''})}
+async function loadRecord(id){const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(id);return new Promise((resolve,reject)=>{req.onsuccess=()=>{if(!req.result){reject(new Error('No se encontró el expediente'));return}activeRecordId=req.result.id;items=items.map(base=>{const saved=req.result.items.find(x=>x.id===base.id);return saved?{...base,...saved}:{...base}});applyMetadata(req.result.metadata);render();recalc();localStorage.setItem('pmp_hgm_active',activeRecordId);setSaveStatus('Expediente abierto');refreshRecordList();resolve()};req.onerror=()=>reject(req.error)})}
+async function loadSelectedRecord(){const id=$("savedRecords").value;if(!id){alert('Selecciona un expediente guardado.');return}try{await saveNow();await loadRecord(id)}catch(e){alert('No se pudo abrir el expediente: '+e.message)}}
+async function newRecord(){if(!confirm('¿Crear una nueva auditoría independiente? La inspección actual quedará guardada.'))return;try{await saveNow();activeRecordId=null;items=items.map(x=>({...x,result:'',certificate:x.area==='DOCUMENTACIÓN'?'':'NA',note:'',photo:''}));['hotel','date','auditor','manager','maintenance'].forEach(id=>$(id).value='');$('visit').value='Programada';$('partial').value='0.5';render();recalc();await saveNow();$('savedRecords').value='';setSaveStatus('Nueva auditoría creada')}catch(e){alert('No se pudo crear la auditoría: '+e.message)}}
+async function deleteSelectedRecord(){const id=$('savedRecords').value;if(!id){alert('Selecciona primero un expediente guardado.');return}if(!confirm('¿Eliminar definitivamente este expediente y sus fotografías de este dispositivo?'))return;const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=async()=>{if(activeRecordId===id){activeRecordId=null;items=items.map(x=>({...x,result:'',certificate:x.area==='DOCUMENTACIÓN'?'':'NA',note:'',photo:''}));render();recalc()}await refreshRecordList();setSaveStatus('Expediente eliminado')};tx.onerror=()=>alert('No se pudo eliminar el expediente')}
+async function init(){sourceData.forEach(s=>{let o=document.createElement("option");o.value=s.area;o.textContent=s.area;$("areaFilter").appendChild(o)});render();recalc();try{await openDB();const last=localStorage.getItem('pmp_hgm_active');if(last){try{await loadRecord(last)}catch(e){activeRecordId=null}}await refreshRecordList();if(!activeRecordId)setSaveStatus('Listo · se guardará automáticamente');document.querySelectorAll('#hotel,#date,#auditor,#manager,#maintenance,#visit,#partial').forEach(el=>{el.addEventListener('input',scheduleSave);el.addEventListener('change',scheduleSave)});scheduleSave()}catch(e){setSaveStatus('Almacenamiento local no disponible; exporta respaldos JSON')}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
  const q=$("search").value.toLowerCase(), af=$("areaFilter").value, sf=$("statusFilter").value;
@@ -128,8 +152,9 @@ function render(){
  $("checklist").innerHTML=out||'<p class="muted">No hay requisitos para este filtro.</p>';$("visibleCount").textContent=shown+" requisitos visibles";
 }
 function toggleArea(a){if(openAreas.has(a))openAreas.delete(a);else openAreas.add(a);render()}
-function setVal(id,k,v){let x=items.find(z=>z.id===id);if(!x)return;x[k]=k==="weight"?Number(v):v;recalc();if(k==="weight"||k==="result")render()}
-function photoFile(id,input){const f=input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{items.find(x=>x.id===id).photo=reader.result;$("photo-"+id).textContent="Fotografía adjunta";};reader.readAsDataURL(f)}
+function setVal(id,k,v){let x=items.find(z=>z.id===id);if(!x)return;x[k]=k==="weight"?Number(v):v;recalc();if(k==="weight"||k==="result")render();scheduleSave()}
+function photoFile(id,input){const f=input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const data=reader.result;const img=new Image();img.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);const compressed=canvas.toDataURL('image/jpeg',0.78);attachPhoto(id,compressed)}catch(e){attachPhoto(id,data)}};img.onerror=()=>attachPhoto(id,data);img.src=data};reader.onerror=()=>alert('No se pudo leer la fotografía.');reader.readAsDataURL(f)}
+function attachPhoto(id,data){const x=items.find(z=>z.id===id);if(!x)return;x.photo=data;const el=$("photo-"+id);if(el)el.textContent="Fotografía adjunta · guardando";scheduleSave();setTimeout(()=>{if(el)el.textContent="Fotografía adjunta · guardada en este dispositivo"},700)}
 function recalc(){
  const applicable=items.filter(x=>x.result&&x.result!=="NA"), denom=applicable.reduce((a,x)=>a+x.weight,0);
  const partial=Number($("partial").value);
@@ -149,7 +174,7 @@ function metadata(){return {hotel:$("hotel").value,date:$("date").value,auditor:
 function download(name,content,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function downloadJSON(){download("auditoria_PMP_"+( $("hotel").value||"hotel").replace(/[^a-z0-9]/gi,"_")+".json",JSON.stringify({metadata:metadata(),items},null,2),"application/json")}
 function downloadCSV(){let rows=[["Hotel","Fecha","Área","Requisito","Criticidad","Peso","Cumplimiento","Documento","Observación"],...items.map(x=>[$("hotel").value,$("date").value,x.area,x.name,x.weight===5?"Alta":x.weight===3?"Media":"Baja",x.weight,({C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"N/A"}[x.result]||"Pendiente"),({Y:"Sí",N:"No",NA:"N/A"}[x.certificate]||""),x.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("resultados_PMP.csv","\ufeff"+csv,"text/csv;charset=utf-8")}
-function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items))throw Error("Formato no válido");items.forEach(x=>{let y=d.items.find(z=>z.id===x.id);if(y)Object.assign(x,y)});if(d.metadata)Object.entries(d.metadata).forEach(([k,v])=>{let el=$(k);if(el)el.value=v});render();recalc();alert("Respaldo cargado correctamente")}catch(err){alert("No se pudo importar: "+err.message)}};r.readAsText(f)}
-function resetEval(){if(!confirm("¿Limpiar todas las evaluaciones, observaciones y fotografías? Se conservarán los requisitos y pesos."))return;items.forEach(x=>{x.result="";x.certificate=x.area==="DOCUMENTACIÓN"?"":"NA";x.note="";x.photo=""});render();recalc()}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items))throw Error("Formato no válido");items.forEach(x=>{let y=d.items.find(z=>z.id===x.id);if(y)Object.assign(x,y)});if(d.metadata)Object.entries(d.metadata).forEach(([k,v])=>{let el=$(k);if(el)el.value=v});render();recalc();scheduleSave();alert("Respaldo cargado correctamente")}catch(err){alert("No se pudo importar: "+err.message)}};r.readAsText(f)}
+function resetEval(){if(!confirm("¿Limpiar todas las evaluaciones, observaciones y fotografías? Se conservarán los requisitos y pesos."))return;items.forEach(x=>{x.result="";x.certificate=x.area==="DOCUMENTACIÓN"?"":"NA";x.note="";x.photo=""});render();recalc();scheduleSave()}
 init();
 </script></body></html>
