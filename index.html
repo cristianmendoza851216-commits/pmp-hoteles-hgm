@@ -200,9 +200,23 @@ function generatePDFReport(){
   <section class="pagebreak"><h2>5. Anexo fotográfico - Todas las evidencias</h2>${evidence||"<p>No se adjuntaron fotografías en esta inspección.</p>"}</section>
   <h2>6. Firmas y validación</h2><div class="signatures"><div class="sign">Auditor</div><div class="sign">Gerente / responsable</div><div class="sign">Encargado de mantenimiento</div></div><p class="small muted">Documento generado desde el simulador PMP - Auditoría Hotelera HGM. El resultado depende de los datos registrados durante la inspección.</p>
   <script>window.addEventListener('load',async()=>{const imgs=[...document.images];await Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):new Promise(r=>{i.onload=i.onerror=r})));setTimeout(()=>window.print(),250)});<\/script></body></html>`;
-  const w=window.open("","_blank");
-  if(!w){alert("Safari bloqueó la ventana del informe. Permite ventanas emergentes para este sitio e inténtalo nuevamente.");return;}
-  w.document.open();w.document.write(report);w.document.close();
+ const w=window.open("","_blank");
+if(!w){
+  alert("Permite las ventanas emergentes para generar el informe.");
+  return;
+}
+const reportWithActions=report.replace(
+  "</body>",
+  `<div class="no-print" style="position:sticky;top:0;background:#fff;padding:15px;text-align:center;border-bottom:1px solid #ccc;z-index:9999">
+    <button onclick="window.print()" style="background:#183b56;color:white;padding:14px 24px;border:0;border-radius:8px;font-size:16px;font-weight:bold">
+      Descargar / guardar como PDF
+    </button>
+    <p style="font-size:12px;color:#555">En iPhone, selecciona Compartir y luego Guardar en Archivos.</p>
+  </div></body>`
+);
+w.document.open();
+w.document.write(reportWithActions);
+w.document.close();
 }
 
 function resetEval(){if(!confirm("¿Limpiar todas las evaluaciones, observaciones y fotografías? Se conservarán los requisitos y pesos."))return;items.forEach(x=>{x.result="";x.certificate=x.area==="DOCUMENTACIÓN"?"":"NA";x.note="";x.photo=""});render();recalc();scheduleSave()}
