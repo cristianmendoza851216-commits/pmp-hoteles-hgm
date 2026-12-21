@@ -56,6 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px;borde
 <div class="actions no-print">
 <button onclick="recalc()">Actualizar resultados</button>
 <button class="secondary" onclick="window.print()">Imprimir informe</button>
+<button class="secondary" onclick="generatePDFReport()">Generar informe PDF</button>
 <button class="secondary" onclick="downloadJSON()">Exportar respaldo JSON</button>
 <button class="secondary" onclick="downloadCSV()">Exportar resultados CSV</button>
 <label class="secondary" style="padding:10px 13px;border-radius:8px;cursor:pointer">Importar respaldo JSON <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)"></label>
@@ -175,6 +176,35 @@ function download(name,content,type){let a=document.createElement("a"),u=URL.cre
 function downloadJSON(){download("auditoria_PMP_"+( $("hotel").value||"hotel").replace(/[^a-z0-9]/gi,"_")+".json",JSON.stringify({metadata:metadata(),items},null,2),"application/json")}
 function downloadCSV(){let rows=[["Hotel","Fecha","Área","Requisito","Criticidad","Peso","Cumplimiento","Documento","Observación"],...items.map(x=>[$("hotel").value,$("date").value,x.area,x.name,x.weight===5?"Alta":x.weight===3?"Media":"Baja",x.weight,({C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"N/A"}[x.result]||"Pendiente"),({Y:"Sí",N:"No",NA:"N/A"}[x.certificate]||""),x.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("resultados_PMP.csv","\ufeff"+csv,"text/csv;charset=utf-8")}
 function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items))throw Error("Formato no válido");items.forEach(x=>{let y=d.items.find(z=>z.id===x.id);if(y)Object.assign(x,y)});if(d.metadata)Object.entries(d.metadata).forEach(([k,v])=>{let el=$(k);if(el)el.value=v});render();recalc();scheduleSave();alert("Respaldo cargado correctamente")}catch(err){alert("No se pudo importar: "+err.message)}};r.readAsText(f)}
+
+function generatePDFReport(){
+  const m=metadata();
+  const evaluated=items.filter(x=>x.result&&x.result!=="NA");
+  const denom=evaluated.reduce((a,x)=>a+x.weight,0), partial=Number(m.partial||0.5);
+  const earned=evaluated.reduce((a,x)=>a+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0);
+  const score=denom?100*earned/denom:null;
+  const critical=items.filter(x=>x.weight===5&&x.result==="N");
+  const status={C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"No aplica"};
+  const cert={Y:"Sí",N:"No",NA:"No aplica"};
+  const dateText=m.date?new Date(m.date+"T00:00:00").toLocaleDateString("es-CO"):"No registrada";
+  const rows=items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.area)}</td><td>${esc(x.name)}</td><td>${x.weight===5?"Alta":x.weight===3?"Media":"Baja"}</td><td>${status[x.result]||"Pendiente"}</td><td>${esc(cert[x.certificate]||"—")}</td><td>${esc(x.note||"—")}</td></tr>`).join("");
+  const evidence=items.filter(x=>x.photo).map(x=>`<article class="evidence"><h3>${esc(x.area)}</h3><p><b>${esc(x.name)}</b> · ${status[x.result]||"Pendiente"}</p><img src="${x.photo}" alt="Evidencia fotográfica"><p class="note">${esc(x.note||"Sin observación registrada")}</p></article>`).join("");
+  const areaRows=sourceData.map(a=>{const group=items.filter(x=>x.area===a.area),ev=group.filter(x=>x.result&&x.result!=="NA"),d=ev.reduce((n,x)=>n+x.weight,0),v=ev.reduce((n,x)=>n+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0),pct=d?`${(100*v/d).toFixed(1)}%`:"—";return `<tr><td>${esc(a.area)}</td><td>${ev.length}/${group.length}</td><td>${pct}</td><td>${group.filter(x=>x.weight===5&&x.result==="N").length}</td></tr>`}).join("");
+  const report=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe PMP - ${esc(m.hotel||"Hotel")}</title><style>
+  *{box-sizing:border-box}body{font:11px/1.4 Arial,sans-serif;color:#17212b;margin:0;padding:22px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 8px;color:#183b56;border-bottom:2px solid #183b56;padding-bottom:5px}.cover{background:#183b56;color:white;padding:22px;margin:-22px -22px 18px}.sub{color:#dbe7ef}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;margin:12px 0}.metric{display:inline-block;border:1px solid #ccd6df;padding:10px 14px;margin:4px 5px 4px 0;border-radius:6px;min-width:125px}.metric b{display:block;font-size:18px}.muted{color:#64748b}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #d9e0e7;padding:5px;text-align:left;vertical-align:top}th{background:#edf2f6}.evidence{display:inline-block;vertical-align:top;width:48%;margin:0 1% 14px 0;padding:8px;border:1px solid #d9e0e7;border-radius:6px;break-inside:avoid}.evidence img{display:block;max-width:100%;max-height:340px;object-fit:contain;margin:6px auto}.evidence h3{font-size:11px;margin:0}.note{color:#475569;margin:4px 0}.pagebreak{break-before:page}.signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:55px}.sign{border-top:1px solid #333;padding-top:6px;text-align:center}.small{font-size:9px}@page{size:A4;margin:14mm}@media print{body{padding:0}.cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}}
+  </style></head><body><header class="cover"><h1>PMP - AUDITORÍA HOTELERA HGM</h1><p class="sub">INFORME DE INSPECCIÓN Y SEGUIMIENTO</p><p>${esc(m.hotel||"Hotel no especificado")} · ${dateText}</p></header>
+  <h2>1. Información general</h2><div class="meta"><div><b>Hotel / sede:</b> ${esc(m.hotel||"No registrado")}</div><div><b>Fecha:</b> ${dateText}</div><div><b>Auditor:</b> ${esc(m.auditor||"No registrado")}</div><div><b>Gerente / responsable:</b> ${esc(m.manager||"No registrado")}</div><div><b>Encargado de mantenimiento:</b> ${esc(m.maintenance||"No registrado")}</div><div><b>Tipo de inspección:</b> ${esc(m.visit||"No registrado")}</div></div>
+  <h2>2. Resumen ejecutivo</h2><div class="metric"><span class="muted">Cumplimiento ponderado</span><b>${score===null?"—":score.toFixed(2)+"%"}</b></div><div class="metric"><span class="muted">Puntos evaluados</span><b>${evaluated.length}/${items.length}</b></div><div class="metric"><span class="muted">Incumplimientos críticos</span><b>${critical.length}</b></div><div class="metric"><span class="muted">Evidencias fotográficas</span><b>${items.filter(x=>x.photo).length}</b></div><p><b>Clasificación:</b> ${score===null?"Sin evaluaciones":score>=95?"Excelente":score>=85?"Bueno":score>=70?"Aceptable":score>=50?"Deficiente":"Crítico"}</p>
+  <h2>3. Resultado por área</h2><table><thead><tr><th>Área</th><th>Evaluados</th><th>ICP</th><th>Alertas altas</th></tr></thead><tbody>${areaRows}</tbody></table>
+  <h2>4. Evaluación detallada de los 292 puntos</h2><table><thead><tr><th>#</th><th>Área</th><th>Requisito</th><th>Criticidad</th><th>Resultado</th><th>Documento</th><th>Observación</th></tr></thead><tbody>${rows}</tbody></table>
+  <section class="pagebreak"><h2>5. Anexo fotográfico - Todas las evidencias</h2>${evidence||"<p>No se adjuntaron fotografías en esta inspección.</p>"}</section>
+  <h2>6. Firmas y validación</h2><div class="signatures"><div class="sign">Auditor</div><div class="sign">Gerente / responsable</div><div class="sign">Encargado de mantenimiento</div></div><p class="small muted">Documento generado desde el simulador PMP - Auditoría Hotelera HGM. El resultado depende de los datos registrados durante la inspección.</p>
+  <script>window.addEventListener('load',async()=>{const imgs=[...document.images];await Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):new Promise(r=>{i.onload=i.onerror=r})));setTimeout(()=>window.print(),250)});<\/script></body></html>`;
+  const w=window.open("","_blank");
+  if(!w){alert("Safari bloqueó la ventana del informe. Permite ventanas emergentes para este sitio e inténtalo nuevamente.");return;}
+  w.document.open();w.document.write(report);w.document.close();
+}
+
 function resetEval(){if(!confirm("¿Limpiar todas las evaluaciones, observaciones y fotografías? Se conservarán los requisitos y pesos."))return;items.forEach(x=>{x.result="";x.certificate=x.area==="DOCUMENTACIÓN"?"":"NA";x.note="";x.photo=""});render();recalc();scheduleSave()}
 init();
 </script></body></html>
