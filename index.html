@@ -277,7 +277,7 @@ shareButton.onclick=async()=>{
     const sourceDoc=frame.contentDocument;
     if(!sourceDoc||!sourceDoc.body||!sourceDoc.body.children.length)throw new Error("El contenido del informe no está disponible.");
     const renderRoot=document.createElement("div");
-    renderRoot.style.cssText="position:fixed;left:-12000px;top:0;width:794px;max-width:none;background:#fff;color:#17212b;font:11px/1.4 Arial,sans-serif;padding:22px;box-sizing:border-box;z-index:-1;";
+    renderRoot.style.cssText="position:fixed;left:0;top:0;width:794px;max-width:none;min-height:100vh;background:#fff;color:#17212b;font:11px/1.4 Arial,sans-serif;padding:22px;box-sizing:border-box;z-index:20001;overflow:visible;";
     const reportStyles=Array.from(sourceDoc.head.querySelectorAll("style")).map(node=>node.textContent||"").join("\n");
     const styleNode=document.createElement("style");
     styleNode.textContent=reportStyles;
