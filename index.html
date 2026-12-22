@@ -293,7 +293,10 @@ frame.style.cssText="border:0;flex:1 1 auto;width:100%;min-height:0;background:#
 frame.setAttribute("sandbox","allow-same-origin allow-modals");
 viewer.append(toolbar,frame);
 document.body.appendChild(viewer);
-frame.srcdoc=report;
+const frameDoc=frame.contentDocument||frame.contentWindow.document;
+frameDoc.open();
+frameDoc.write(reportWithActions);
+frameDoc.close();
 }
 
 function goToRecords(){const panel=$("dossierPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});}
