@@ -274,22 +274,35 @@ shareButton.onclick=async()=>{
   shareButton.textContent="Generando PDF…";
   try{
     await loadPdfLibrary();
-    const reportBody=frame.contentDocument.body;
-    if(!reportBody||!reportBody.children.length)throw new Error("El contenido del informe no está disponible.");
-    const images=Array.from(reportBody.querySelectorAll("img"));
+    const sourceDoc=frame.contentDocument;
+    if(!sourceDoc||!sourceDoc.body||!sourceDoc.body.children.length)throw new Error("El contenido del informe no está disponible.");
+    const renderRoot=document.createElement("div");
+    renderRoot.style.cssText="position:fixed;left:-12000px;top:0;width:794px;max-width:none;background:#fff;color:#17212b;font:11px/1.4 Arial,sans-serif;padding:22px;box-sizing:border-box;z-index:-1;";
+    const reportStyles=Array.from(sourceDoc.head.querySelectorAll("style")).map(node=>node.textContent||"").join("\n");
+    const styleNode=document.createElement("style");
+    styleNode.textContent=reportStyles;
+    renderRoot.appendChild(styleNode);
+    const reportContent=document.createElement("div");
+    reportContent.innerHTML=sourceDoc.body.innerHTML;
+    renderRoot.appendChild(reportContent);
+    document.body.appendChild(renderRoot);
+    const images=Array.from(renderRoot.querySelectorAll("img"));
     await Promise.all(images.map(img=>{
-      if(img.complete)return Promise.resolve();
-      return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,12000);});
+      if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+      return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,15000);});
     }));
+    const renderHeight=renderRoot.scrollHeight;
+    if(!renderHeight||renderHeight>60000)throw new Error("La altura del informe no es válida para convertirlo ("+renderHeight+" px).");
     const options={
       margin:[10,10,12,10],
       filename:"Informe_PMP_Auditoria_HGM.pdf",
-      image:{type:"jpeg",quality:0.92},
-      html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,windowWidth:794},
+      image:{type:"jpeg",quality:0.9},
+      html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,windowWidth:794,windowHeight:renderHeight,scrollX:0,scrollY:0},
       jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},
       pagebreak:{mode:["css","legacy"]}
     };
-    const pdfBlob=await window.html2pdf().set(options).from(reportBody).outputPdf("blob");
+    const pdfBlob=await window.html2pdf().set(options).from(renderRoot).outputPdf("blob");
+    renderRoot.remove();
     if(!pdfBlob||pdfBlob.size<1000)throw new Error("El PDF generado está vacío o incompleto.");
     generatedPdfFile=new File([pdfBlob],"Informe_PMP_Auditoria_HGM.pdf",{type:"application/pdf"});
     shareButton.textContent="Compartir PDF generado";
