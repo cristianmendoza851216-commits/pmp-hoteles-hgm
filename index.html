@@ -218,16 +218,33 @@ function generatePDFReport(){
     <p style="font-size:12px;color:#555">Si el informe se abrió dentro de PMP, usa el menú Compartir del navegador para abrirlo en Safari. Luego selecciona Imprimir y guarda el PDF en Archivos.</p>
   </div></body>`
 );
-// Abrir la ventana de forma síncrona durante el clic del usuario.
-// Esto evita que Safari/iOS bloquee la ventana emergente después de crear el Blob.
-const reportWindow=window.open("about:blank","_blank");
-if(reportWindow){
-  reportWindow.document.open();
-  reportWindow.document.write(reportWithActions);
-  reportWindow.document.close();
-}else{
-  alert("El navegador bloqueó la ventana del informe. Permite ventanas emergentes para PMP e inténtalo nuevamente.");
-}
+// Mostrar el informe dentro de PMP, sin abrir ventanas emergentes.
+// Así se evita que Safari/iOS cierre o redirija la vista y el checklist permanece intacto.
+const previousViewer=document.getElementById("pmpReportViewer");
+if(previousViewer)previousViewer.remove();
+const viewer=document.createElement("div");
+viewer.id="pmpReportViewer";
+viewer.style.cssText="position:fixed;inset:0;z-index:20000;background:#fff;display:flex;flex-direction:column;";
+const toolbar=document.createElement("div");
+toolbar.style.cssText="flex:0 0 auto;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#183b56;color:#fff;box-shadow:0 2px 8px #0003;";
+const printButton=document.createElement("button");
+printButton.type="button";
+printButton.textContent="Imprimir / Guardar PDF";
+printButton.style.cssText="background:#fff;color:#183b56;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
+printButton.onclick=()=>{try{const w=frame.contentWindow;w.focus();w.print();}catch(e){alert("No fue posible abrir la impresión. Usa el menú Compartir del navegador.");}};
+const closeButton=document.createElement("button");
+closeButton.type="button";
+closeButton.textContent="Volver al checklist";
+closeButton.style.cssText="background:#e8eef3;color:#183b56;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
+closeButton.onclick=()=>viewer.remove();
+toolbar.append(printButton,closeButton);
+const frame=document.createElement("iframe");
+frame.title="Informe de auditoría PMP";
+frame.style.cssText="border:0;flex:1 1 auto;width:100%;min-height:0;background:#fff;";
+frame.setAttribute("sandbox","allow-same-origin allow-modals");
+viewer.append(toolbar,frame);
+document.body.appendChild(viewer);
+frame.srcdoc=report;
 }
 
 function goToRecords(){const panel=$("dossierPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});}
