@@ -240,79 +240,63 @@ shareButton.textContent="Generar PDF";
 let generatedPdfFile=null;
 let pdfLibraryPromise=null;
 function loadPdfLibrary(){
-  if(window.html2pdf)return Promise.resolve();
+  if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve();
   if(pdfLibraryPromise)return pdfLibraryPromise;
   pdfLibraryPromise=new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-    script.onload=()=>window.html2pdf?resolve():reject(new Error("No se pudo iniciar el generador PDF."));
-    script.onerror=()=>reject(new Error("No se pudo cargar el generador PDF. Verifica la conexión a internet."));
-    document.head.appendChild(script);
+    const load=(src)=>new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>bad(new Error("No se pudo cargar la librería PDF."));document.head.appendChild(s);});
+    (async()=>{try{await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");await load("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");resolve();}catch(e){reject(e);}})();
   });
   return pdfLibraryPromise;
 }
 shareButton.onclick=async()=>{
   if(generatedPdfFile){
     try{
-      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[generatedPdfFile]})){
-        await navigator.share({files:[generatedPdfFile],title:"Informe de auditoría PMP"});
-      }else{
-        const url=URL.createObjectURL(generatedPdfFile);
-        const a=document.createElement("a");
-        a.href=url;a.download=generatedPdfFile.name;
-        document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),60000);
-        alert("El PDF se descargó. Ábrelo desde Archivos para compartirlo.");
-      }
-    }catch(error){
-      if(error.name!=="AbortError")alert("No se pudo compartir el PDF: "+(error.message||"error desconocido"));
-    }
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[generatedPdfFile]})){await navigator.share({files:[generatedPdfFile],title:"Informe de auditoría PMP"});}
+      else{const url=URL.createObjectURL(generatedPdfFile);const a=document.createElement("a");a.href=url;a.download=generatedPdfFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);alert("PDF descargado. Ábrelo desde Archivos para compartirlo.");}
+    }catch(error){if(error.name!=="AbortError")alert("No se pudo compartir el PDF: "+(error.message||"error desconocido"));}
     return;
   }
-  const originalLabel=shareButton.textContent;
-  shareButton.disabled=true;
-  shareButton.textContent="Generando PDF…";
+  const originalLabel=shareButton.textContent;shareButton.disabled=true;shareButton.textContent="Generando PDF…";
   try{
     await loadPdfLibrary();
-    const sourceDoc=frame.contentDocument;
-    if(!sourceDoc||!sourceDoc.body||!sourceDoc.body.children.length)throw new Error("El contenido del informe no está disponible.");
-    const renderRoot=document.createElement("div");
-    renderRoot.style.cssText="position:fixed;left:0;top:0;width:794px;max-width:none;min-height:100vh;background:#fff;color:#17212b;font:11px/1.4 Arial,sans-serif;padding:22px;box-sizing:border-box;z-index:20001;overflow:visible;";
-    const reportStyles=Array.from(sourceDoc.head.querySelectorAll("style")).map(node=>node.textContent||"").join("\n");
-    const styleNode=document.createElement("style");
-    styleNode.textContent=reportStyles;
-    renderRoot.appendChild(styleNode);
-    const reportContent=document.createElement("div");
-    reportContent.innerHTML=sourceDoc.body.innerHTML;
-    renderRoot.appendChild(reportContent);
-    document.body.appendChild(renderRoot);
-    const images=Array.from(renderRoot.querySelectorAll("img"));
-    await Promise.all(images.map(img=>{
-      if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-      return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,15000);});
-    }));
-    const renderHeight=renderRoot.scrollHeight;
-    if(!renderHeight||renderHeight>60000)throw new Error("La altura del informe no es válida para convertirlo ("+renderHeight+" px).");
-    const options={
-      margin:[10,10,12,10],
-      filename:"Informe_PMP_Auditoria_HGM.pdf",
-      image:{type:"jpeg",quality:0.9},
-      html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,windowWidth:794,windowHeight:renderHeight,scrollX:0,scrollY:0},
-      jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},
-      pagebreak:{mode:["css","legacy"]}
-    };
-    const pdfBlob=await window.html2pdf().set(options).from(renderRoot).outputPdf("blob");
-    renderRoot.remove();
-    if(!pdfBlob||pdfBlob.size<1000)throw new Error("El PDF generado está vacío o incompleto.");
-    generatedPdfFile=new File([pdfBlob],"Informe_PMP_Auditoria_HGM.pdf",{type:"application/pdf"});
-    shareButton.textContent="Compartir PDF generado";
-    shareButton.disabled=false;
-    alert("PDF generado correctamente ("+Math.round(pdfBlob.size/1024)+" KB). Pulsa «Compartir PDF generado» para enviarlo.");
-  }catch(error){
-    shareButton.disabled=false;
-    shareButton.textContent=originalLabel;
-    alert("No se pudo generar el PDF: "+(error.message||"error desconocido"));
-  }
+    const jsPDF=window.jspdf.jsPDF;const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
+    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=12;
+    const blue=[24,59,86],gray=[100,116,139];let y=16;
+    const addHeader=(title)=>{doc.setFillColor(...blue);doc.rect(0,0,W,27,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("PMP - AUDITORÍA HOTELERA HGM",M,12);doc.setFontSize(9);doc.setFont("helvetica","normal");doc.text(title,M,20);doc.setTextColor(23,33,43);y=35;};
+    const section=(title)=>{if(y>H-22){doc.addPage();addHeader(title);}doc.setTextColor(...blue);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(title,M,y);doc.setDrawColor(...blue);doc.line(M,y+2,W-M,y+2);y+=8;doc.setTextColor(23,33,43);};
+    const m=metadata();const evaluated=items.filter(x=>x.result&&x.result!=="NA");const partial=Number(m.partial||0.5);const denom=evaluated.reduce((a,x)=>a+x.weight,0);const earned=evaluated.reduce((a,x)=>a+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0);const score=denom?100*earned/denom:null;const critical=items.filter(x=>x.weight===5&&x.result==="N");
+    const status={C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"No aplica"};const cert={Y:"Sí",N:"No",NA:"No aplica"};const dateText=m.date?new Date(m.date+"T00:00:00").toLocaleDateString("es-CO"):"No registrada";
+    addHeader("INFORME DE INSPECCIÓN Y SEGUIMIENTO");
+    doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(String(m.hotel||"Hotel no especificado"),M,y);y+=8;
+    doc.setFont("helvetica","normal");doc.setFontSize(9);
+    const meta=[["Fecha",dateText],["Auditor",m.auditor||"No registrado"],["Gerente / responsable",m.manager||"No registrado"],["Encargado de mantenimiento",m.maintenance||"No registrado"],["Tipo de inspección",m.visit||"No registrado"]];
+    meta.forEach((p,i)=>{const col=i%2,row=Math.floor(i/2);doc.text(p[0]+": "+String(p[1]),M+col*92,y+row*6,{maxWidth:88});});y+=Math.ceil(meta.length/2)*6+5;
+    section("1. Resumen ejecutivo");
+    const classification=score===null?"Sin evaluaciones":score>=95?"Excelente":score>=85?"Bueno":score>=70?"Aceptable":score>=50?"Deficiente":"Crítico";
+    doc.autoTable({startY:y,head:[["Cumplimiento ponderado","Puntos evaluados","Incumplimientos críticos","Evidencias fotográficas"]],body:[[score===null?"—":score.toFixed(2)+"%",evaluated.length+"/"+items.length,critical.length,items.filter(x=>x.photo).length]],theme:"grid",styles:{fontSize:8,cellPadding:3},headStyles:{fillColor:blue}});y=doc.lastAutoTable.finalY+4;doc.setFontSize(9);doc.text("Clasificación: "+classification,M,y);y+=8;
+    section("2. Resultado por área");
+    const areaBody=sourceData.map(a=>{const g=items.filter(x=>x.area===a.area),ev=g.filter(x=>x.result&&x.result!=="NA"),d=ev.reduce((n,x)=>n+x.weight,0),v=ev.reduce((n,x)=>n+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0);return [a.area,ev.length+"/"+g.length,d?(100*v/d).toFixed(1)+"%":"—",g.filter(x=>x.weight===5&&x.result==="N").length];});
+    doc.autoTable({startY:y,head:[["Área","Evaluados","ICP","Alertas altas"]],body:areaBody,theme:"grid",styles:{fontSize:7,cellPadding:2},headStyles:{fillColor:blue},margin:{left:M,right:M}});y=doc.lastAutoTable.finalY+7;
+    section("3. Evaluación detallada de los 292 puntos");
+    const detail=items.map((x,i)=>[i+1,x.area,x.name,x.weight===5?"Alta":x.weight===3?"Media":"Baja",status[x.result]||"Pendiente",cert[x.certificate]||"—",x.note||"—"]);
+    doc.autoTable({startY:y,head:[["#","Área","Requisito","Criticidad","Resultado","Documento","Observación"]],body:detail,theme:"grid",styles:{fontSize:6.2,cellPadding:1.5,overflow:"linebreak"},headStyles:{fillColor:blue,fontSize:6.2},columnStyles:{0:{cellWidth:7},1:{cellWidth:25},2:{cellWidth:52},3:{cellWidth:17},4:{cellWidth:19},5:{cellWidth:16},6:{cellWidth:W-24-136}},margin:{left:M,right:M},didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(...gray);doc.text("PMP - Auditoría Hotelera HGM",M,H-5);}});
+    doc.addPage();addHeader("ANEXO FOTOGRÁFICO");section("4. Evidencias fotográficas");
+    const photos=items.filter(x=>x.photo);
+    if(!photos.length){doc.setFontSize(9);doc.text("No se adjuntaron fotografías en esta inspección.",M,y);}
+    for(let i=0;i<photos.length;i++){
+      const x=photos[i];const col=i%2; if(i>0&&col===0)y+=0; const cardW=(W-2*M-8)/2,cardX=M+col*(cardW+8);
+      if(col===0&&y>H-78){doc.addPage();addHeader("ANEXO FOTOGRÁFICO (continuación)");}
+      const top=y;doc.setDrawColor(210,218,226);doc.roundedRect(cardX,top,cardW,70,2,2);doc.setFont("helvetica","bold");doc.setFontSize(7);doc.text(String(x.area||""),cardX+3,top+5,{maxWidth:cardW-6});doc.setFont("helvetica","normal");doc.text(String(x.name||""),cardX+3,top+10,{maxWidth:cardW-6});
+      try{const fmt=String(x.photo).startsWith("data:image/png")?"PNG":"JPEG";doc.addImage(x.photo,fmt,cardX+3,top+14,cardW-6,42,undefined,"FAST");}catch(e){doc.setFontSize(7);doc.text("No fue posible insertar esta fotografía.",cardX+4,top+30);}
+      doc.setFontSize(6.5);doc.text("Resultado: "+(status[x.result]||"Pendiente"),cardX+3,top+60);doc.text(String(x.note||"Sin observación registrada"),cardX+3,top+65,{maxWidth:cardW-6});
+      if(col===1||i===photos.length-1)y=top+76;
+    }
+    if(y>H-35){doc.addPage();addHeader("FIRMAS Y VALIDACIÓN");}else{y+=8;section("5. Firmas y validación");}
+    const sigY=Math.max(y+15,55);["Auditor","Gerente / responsable","Encargado de mantenimiento"].forEach((t,i)=>{const sx=M+i*62;doc.line(sx,sigY,sx+48,sigY);doc.setFontSize(7);doc.text(t,sx,sigY+5);});
+    const blob=doc.output("blob");if(!blob||blob.size<1000)throw new Error("El PDF generado está vacío o incompleto.");
+    generatedPdfFile=new File([blob],"Informe_PMP_Auditoria_HGM.pdf",{type:"application/pdf"});shareButton.textContent="Compartir PDF generado";shareButton.disabled=false;
+    alert("PDF generado: "+Math.round(blob.size/1024)+" KB. Pulsa «Compartir PDF generado» para enviarlo.");
+  }catch(error){shareButton.disabled=false;shareButton.textContent=originalLabel;alert("No se pudo generar el PDF: "+(error.message||"error desconocido"));}
 };
 const closeButton=document.createElement("button");
 closeButton.type="button";
