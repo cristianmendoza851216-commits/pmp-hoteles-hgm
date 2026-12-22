@@ -263,19 +263,27 @@ shareButton.onclick=async()=>{
       pagebreak:{mode:["css","legacy"]}
     }).from(target).outputPdf("blob");
     const file=new File([blob],filename,{type:"application/pdf"});
+    let shared=false;
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Informe de auditoría PMP",text:"Informe de auditoría hotelera."});
-    }else{
+      try{
+        await navigator.share({files:[file],title:"Informe de auditoría PMP",text:"Informe de auditoría hotelera."});
+        shared=true;
+      }catch(shareError){
+        if(shareError&&shareError.name==="AbortError")return;
+        // iOS puede bloquear Web Share dentro de una aplicación instalada; descargar como alternativa.
+      }
+    }
+    if(!shared){
       const url=URL.createObjectURL(blob);
       const a=document.createElement("a");
       a.href=url;a.download=filename;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
-      alert("El PDF se descargó. Ábrelo desde Archivos para compartirlo por WhatsApp o correo.");
+      alert("El PDF se descargó en tu dispositivo. Ábrelo desde Archivos para compartirlo por WhatsApp o correo.");
     }
   }catch(error){
     if(error&&error.name==="AbortError")return;
-    alert("No se pudo compartir el PDF: "+(error.message||"error desconocido")+". Puedes usar Imprimir / Guardar PDF como alternativa.");
+    alert("No se pudo generar el PDF: "+(error.message||"error desconocido")+". Usa Imprimir / Guardar PDF como alternativa.");
   }finally{
     shareButton.disabled=false;
     shareButton.textContent=originalText;
