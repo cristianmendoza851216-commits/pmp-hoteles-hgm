@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMP - Auditoría Hotelera HGM</title>
+<meta name="theme-color" content="#092b52">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--ink:#17212b;--muted:#64748b;--line:#d9e0e7;--bg:#f3f6f9;--brand:#183b56;--accent:#e99b25;--green:#15803d;--red:#b42318;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{background:var(--brand);color:white;padding:22px max(16px,calc((100vw - 1200px)/2))}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbe7ef}
+main{max-width:1200px;margin:18px auto;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #10203008}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:12px;color:#435466;margin-bottom:5px}
+input,select,textarea,button{font:inherit}input[type=text],input[type=date],select,textarea{width:100%;padding:9px;border:1px solid #cbd5df;border-radius:7px;background:white;color:var(--ink)}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--brand);color:white;cursor:pointer;font-weight:600}
+button.secondary{background:#e8eef3;color:var(--brand);border:1px solid #cbd5df}button.warn{background:#fff1df;color:#8a4b00;border:1px solid #f1cf9d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#f7f9fb;border:1px solid var(--line);padding:12px;border-radius:9px}
+.metric strong{display:block;font-size:23px;margin-top:3px}.muted{color:var(--muted)}.small{font-size:12px}
+.progress{height:9px;background:#e8edf2;border-radius:99px;overflow:hidden;margin-top:8px}.progress>span{display:block;height:100%;background:#198754;width:0}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.area{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden;background:white}
+.area-head{padding:12px 14px;background:#eaf0f4;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;font-weight:700}
+.area-body{padding:0 12px 12px}.item{border-bottom:1px solid #edf0f3;padding:12px 2px;display:grid;grid-template-columns:minmax(230px,2fr) 130px 155px minmax(150px,1fr);gap:10px;align-items:start}
+.item:last-child{border-bottom:0}.item-title{font-weight:600}.item-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.item select{padding:7px;font-size:13px}.item textarea{min-height:36px;resize:vertical;font-size:12px}
+.critical{color:var(--red);font-weight:700}.photo{font-size:11px}.hidden{display:none!important}
+.badge{display:inline-block;padding:3px 7px;border-radius:99px;background:#eef2f6;font-size:11px}
+.alert{padding:10px 12px;border-radius:8px;background:#fff1f0;color:#922b21;border:1px solid #f2c5c1;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f2f5f7}
+@media(max-width:800px){.grid,.cards{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.item{grid-template-columns:1fr 1fr}.item-title{grid-column:1/-1}.item textarea{grid-column:1/-1}}
+@media(max-width:480px){.grid,.cards{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item-title{grid-column:auto}}
+.more-menu{margin-top:9px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}.more-menu strong{display:block;margin-bottom:4px;color:var(--brand)}.main-actions button{min-height:42px}.modal-backdrop{position:fixed;inset:0;background:#0b1728a6;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10000}.modal-card{background:#fff;border-radius:12px;padding:20px;max-width:420px;width:100%;box-shadow:0 12px 40px #0003}.modal-card h2{margin:0 0 8px;font-size:18px}.modal-card p{color:var(--muted);margin:0 0 16px}.modal-card .actions{justify-content:flex-end}.modal-card button{min-width:120px}
+@media print{header{background:white;color:black;padding:10px}.actions,.toolbar,.photo,.no-print{display:none!important}body{background:white}.panel,.area{box-shadow:none;break-inside:avoid}.area-body{display:block!important}.item{break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>PMP - Auditoría Hotelera HGM</h1>
+<p>Checklist maestro basado en la plantilla PMP adjunta · Evaluación ponderada por criticidad</p></header>
+<main>
+<section class="panel">
+<h2 style="margin:0 0 12px;font-size:17px">Datos de la inspección</h2>
+<div class="grid">
+<div><label>Hotel / sede</label><input id="hotel" type="text" placeholder="Ej. Ibis Chía"></div>
+<div><label>Fecha de inspección</label><input id="date" type="date"></div>
+<div><label>Auditor</label><input id="auditor" type="text" placeholder="Nombre del auditor"></div>
+<div><label>Gerente / responsable</label><input id="manager" type="text" placeholder="Nombre"></div>
+<div><label>Encargado de mantenimiento</label><input id="maintenance" type="text" placeholder="Nombre"></div>
+<div><label>Tipo de inspección</label><select id="visit"><option>Programada</option><option>Preapertura</option><option>Apertura</option><option>Seguimiento</option><option>Sorpresa</option></select></div>
+<div><label>Escala de cumplimiento parcial</label><select id="partial"><option value="0.5">50 % (predeterminado)</option><option value="0.25">25 %</option><option value="0.75">75 %</option></select></div>
+<div><label>Clasificación del resultado</label><div class="small muted">Excelente ≥95 · Bueno ≥85 · Aceptable ≥70 · Deficiente ≥50 · Crítico &lt;50</div></div>
+</div>
+<div class="actions no-print main-actions">
+<button type="button" onclick="saveChanges()">Guardar cambios</button>
+<button type="button" class="secondary" onclick="generatePDFReport()">Generar informe PDF</button>
+<button type="button" class="secondary" onclick="goToRecords()">Expedientes</button>
+<button type="button" class="secondary" aria-expanded="false" aria-controls="moreOptions" onclick="toggleMoreOptions(this)">Más opciones ▾</button>
+<button type="button" class="secondary" onclick="requestExit()">Salir</button>
+</div>
+<div id="moreOptions" class="more-menu no-print hidden">
+<strong>Herramientas adicionales</strong>
+<div class="actions">
+<button type="button" class="secondary" onclick="downloadCSV()">Exportar resultados CSV</button>
+<button type="button" class="secondary" onclick="downloadJSON()">Crear respaldo de seguridad</button>
+<label class="secondary" style="padding:10px 13px;border-radius:8px;cursor:pointer">Restaurar respaldo <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)"></label>
+<button type="button" class="warn" onclick="resetEval()">Limpiar evaluaciones</button>
+</div>
+</div>
+</section>
+<section class="panel no-print" id="dossierPanel">
+<h2 style="font-size:17px;margin:0 0 8px">Expedientes de auditoría</h2>
+<p class="small muted" style="margin:0 0 10px">Cada inspección se guarda automáticamente en este dispositivo, incluyendo respuestas, observaciones y fotografías.</p>
+<div class="toolbar">
+ <div><label>Expediente guardado</label><select id="savedRecords"><option value="">Inspección actual</option></select></div>
+ <div style="display:flex;align-items:end;gap:8px"><button type="button" onclick="newRecord()">Nueva auditoría</button><button type="button" class="secondary" onclick="loadSelectedRecord()">Abrir</button></div>
+ <div style="display:flex;align-items:end;gap:8px"><button type="button" class="warn" onclick="deleteSelectedRecord()">Eliminar expediente</button><span id="saveStatus" class="small muted" role="status">Guardado automático activándose…</span></div>
+</div>
+<p class="small muted" style="margin:10px 0 0">Los expedientes se guardan automáticamente en este dispositivo. Para conservar una copia externa o trasladarla a otro dispositivo, utiliza «Crear respaldo de seguridad» en Más opciones.</p>
+</section>
+<section class="panel">
+<h2 style="font-size:17px;margin:0 0 12px">Resumen de la inspección</h2>
+<div class="cards">
+<div class="metric"><span class="muted small">Cumplimiento ponderado</span><strong id="score">—</strong><div class="progress"><span id="bar"></span></div></div>
+<div class="metric"><span class="muted small">Puntos evaluados</span><strong id="evaluated">0 / 292</strong></div>
+<div class="metric"><span class="muted small">Incumplimientos críticos</span><strong id="criticalCount">0</strong></div>
+<div class="metric"><span class="muted small">No aplica</span><strong id="naCount">0</strong></div>
+</div>
+<div id="classification" style="margin-top:10px;font-weight:700">Sin evaluaciones</div>
+<div id="criticalAlert"></div>
+<div style="margin-top:16px"><h3 style="font-size:14px">Resultado por área</h3><div id="areaSummary"></div></div>
+</section>
+<section class="panel">
+<div class="toolbar no-print">
+<div><label>Buscar requisito</label><input id="search" type="text" placeholder="Buscar por equipo, sistema o requisito..." oninput="render()"></div>
+<div><label>Filtrar área</label><select id="areaFilter" onchange="render()"><option value="">Todas las áreas</option></select></div>
+<div><label>Filtrar evaluación</label><select id="statusFilter" onchange="render()"><option value="">Todas</option><option value="C">Cumple</option><option value="P">Cumple parcial</option><option value="N">No cumple</option><option value="NA">N/A</option><option value="pending">Pendiente</option></select></div>
+</div>
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px">
+<h2 style="font-size:17px;margin:0">Checklist completo</h2><span class="badge" id="visibleCount">292 requisitos</span>
+</div>
+<div class="small muted" style="margin-top:6px">La criticidad inicial es una propuesta editable para validación técnica. Alta = 5; Media = 3; Baja = 1. Los N/A se excluyen del numerador y denominador.</div>
+<div id="checklist"></div>
+</section>
+<section class="panel">
+<h2 style="font-size:17px;margin:0 0 8px">Regla de cálculo</h2>
+<p class="small">ICP = [Σ (valor de cumplimiento × peso de criticidad) / Σ (peso de criticidad de los requisitos aplicables y evaluados)] × 100.</p>
+<p class="small">Cumple = 1; Cumple parcial = porcentaje seleccionado; No cumple = 0; N/A = excluido. Los requisitos pendientes no se incluyen en el cálculo. La falta de certificado se muestra como hallazgo documental independiente.</p>
+<p class="small"><b>Alerta crítica:</b> cualquier requisito de criticidad alta con resultado «No cumple» genera una alerta independientemente del ICP. La criticidad no reemplaza la evaluación de riesgo ni la revisión de requisitos legales.</p>
+</section>
+</main>
+<div id="exitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle"><div class="modal-card"><h2 id="exitTitle">¿Guardar los cambios antes de salir?</h2><p>Para evitar perder información, guarda los cambios en este dispositivo antes de cerrar PMP.</p><div class="actions"><button class="secondary" onclick="closeExitModal()">Cancelar</button><button class="warn" onclick="exitWithoutSaving()">Salir sin guardar</button><button onclick="saveAndExit()">Guardar y salir</button></div></div></div>
+<script>
+const sourceData = [{"area": "DOCUMENTACIÓN", "items": ["Certificado de bomberos", "Brigadas", "Diligenciamiento de libro PMP", "Check list de habitaciones", "Certificado Retie", "Formatos de temperaturas de equipos de refrigeración", "Certificados de calibración de termómetros de cocina", "Informe de mantenimiento de planta eléctrica", "Termografía anual de tableros eléctricos", "Informe de mantenimiento a sub-estación eléctrica", "Prueba de aislamiento de guantes y tapete de sub-estación.", "Informe sistema de apantallamiento SPDA", "Certificado de lavado de tanques", "Análisis de laboratorio en tanques de agua (físico-químico, microbiológico)", "Análisis de Legionella en tanque de agua", "Informe de mantenimiento a calentadores de agua", "Certificado de hermeticidad a la red de gas", "Informe de mantenimiento a sistema de detección de incendios", "Informe de mantenimiento a sistema de extinción de incendios", "Certificado de hermeticidad a mangueras de hidrantes", "Informe de mantenimiento de ascensores", "Certificado de ascensores", "Informe de mantenimiento de puerta eléctrica", "Certificado de puerta eléctrica", "Informe de control de plagas y roedores", "Informe de mantenimiento al CCTV", "Informe mantenimiento de UPS", "Informe de mantenimiento al sistema de aires acondicionados y sistema de ventilación", "Certificado de aplicación de bactericida", "Certificado de disposición de aceite usado", "Certificado de disposición final de residuos especiales", "Informe de mantenimiento de bombas de agua potable", "Informes de jardinería", "Informe de mantenimiento a equipos de cocina", "Informe de mantenimiento a equipos de refrigeración", "Informe de certificado de puntos de anclaje"]}, {"area": "LOBBY", "items": ["Personal uniformado y bien presentado", "Saludo cordial y protocolo de bienvenida", "Sistema de check-in/check-out eficiente", "Aroma agradable y ambiente climatizado", "Estado Front desk", "Música ambiental", "Señalización de emergencias", "Puertas de acceso", "Inspección de mobiliario de lobby (estabilidad y desgaste)", "Paredes, pisos y alfombras", "Techos", "Iluminación", "CCTV", "Ventanas y vidrios", "Plantas naturales en buen estado (si aplica)", "WiFi funcionando correctamente", "Estado de baños", "Luces de emergencias"]}, {"area": "EDIFICIO – ÁREAS EXTERNAS", "items": ["Estado de fachada", "Logo y nombre del hotel visibles y bien iluminados", "Iluminación exterior funcional", "Sin cables expuestos o instalaciones improvisadas", "Rampa para personas con movilidad reducida", "Piso antideslizante en accesos", "Techos o marquesinas sin filtraciones", "Limpieza de ventanas", "Impermeabilización de cubiertas", "Jardines"]}, {"area": "EDIFICIO – ÁREAS INTERNAS", "items": ["Baños de empleados (hombres)", "Baños de empleados (mujeres)", "Comedor de empleados", "Oficinas administrativas", "Cuarto de basuras", "Cuarto de productos químicos", "Oficina de HK", "Oficina de mantenimiento", "Cuarto ropa limpia", "Cuarto ropa sucia", "Cuarto de aseo", "Luces de emergencias"]}, {"area": "PARQUEADEROS", "items": ["Señalización clara de espacios", "Demarcación visible en el suelo", "Iluminación suficiente", "Espacios para personas con movilidad reducida", "Pavimento sin baches o grietas peligrosas", "Cámaras de seguridad operativas", "Control de acceso (si aplica)", "Luces de emergencias"]}, {"area": "BOMBAS Y SISTEMA CONTRA INCENDIOS", "items": ["Estado bomba contra incendios", "Estado bomba jockey", "Bombas RCI identificadas y rotuladas", "Manómetros", "Sin fugas de agua", "Tuberías en buen estado", "Válvulas operativas", "Válvulas y sensores de flujo supervisadas", "Válvulas con bridas de seguridad", "Piso seco y antideslizante", "Sistema contra incendios operativo", "Tanque sin fugas", "Extintores vigentes", "Rociadores (sprinkler)", "Acometida RCI", "Luces de emergencias"]}, {"area": "BOMBAS DE AGUA POTABLE", "items": ["Estado bombas", "Estado del manifold", "Bombas identificadas y rotuladas", "Manómetros", "Tanque hidroneumático", "Sin fugas de agua", "Tuberías en buen estado", "Válvulas operativas", "Paredes, piso seco y antideslizante", "Sistema operativo", "Tanque sin fugas", "Equipo de medición de cloro funcional", "Luces de emergencias"]}, {"area": "CALENTADORES DE AGUA", "items": ["Estado de equipos", "Funcionamiento de equipos", "Presión y temperatura dentro de parámetros", "Válvulas de seguridad funcionales", "Termostato", "Presostato", "Sin fugas", "Bomba de recirculación funcional", "Acometida hidráulica", "Acometida de gas", "Pisos", "Paredes", "Techo", "Luces de emergencias"]}, {"area": "HVAC (AIRE ACONDICIONADO Y VENTILACIÓN)", "items": ["Equipos limpios y con mantenimiento al día", "Filtros limpios", "Bandejas de condensado sin obstrucción", "Sin ruidos anormales", "Termostatos funcionando", "Drenajes libres", "Acometidas eléctricas de potencia", "Acometidas eléctricas de control", "Acometidas de líneas de refrigerante", "Aislamientos", "Equipos de A/C funcionando al 100%", "Unidades de inyección de habitaciones", "Unidades de extracción de habitaciones", "Unidades de inyección de oficinas", "Unidad de inyección para presurización de escaleras"]}, {"area": "CUARTO DE COMUNICACIONES / IT", "items": ["Rack ordenado y etiquetado", "UPS funcionando", "Cableado estructurado organizado", "Acceso restringido", "Área ordenada y limpia", "CCTV en funcionamiento", "Iluminación", "Luces de emergencias", "Paredes", "Pisos", "Techo"]}, {"area": "PLANTA ELÉCTRICA (GRUPO ELECTRÓGENO)", "items": ["Nivel de combustible adecuado (85%)", "Nivel de aceite correcto", "Área ventilada correctamente", "HMI funcional y sin fallas", "Baterías en buen estado", "Puerta asegurada en planta eléctrica con acceso restringido", "Pruebas de funcionamiento en planta eléctrica", "Sin fugas de aceite o combustible", "Pre-calentador de bloque motor funcionando", "Extintor de CO2", "Luces de emergencias"]}, {"area": "SUBESTACIÓN ELÉCTRICA", "items": ["Señalización de riesgo eléctrico visible", "Puerta asegurada con acceso restringido", "Temperatura adecuada y ventilación funcional", "Estado de transformador", "Transformador en espacio cerrado seguro", "Sistema de puesta a tierra conectado", "Placa de identificación visible", "Breakers etiquetados correctamente", "Diagramas eléctricos actualizados disponibles", "Cuarto técnico limpio y organizado", "Extintor de CO2", "Alfombra dieléctrica instalada", "Luces de emergencias"]}, {"area": "SISTEMA DE PUESTA A TIERRA (SPDA)", "items": ["Pararrayos conectado correctamente (varillas)", "Alambrón de aluminio fijado", "Soportes de alambrón", "Conexiones firmes y sin corrosión", "Malla de tierra identificada"]}, {"area": "ASCENSORES", "items": ["Cuarto de máquinas limpio", "Cámaras en funcionamiento", "Avisos de no usar en caso de emergencias", "Sin ruidos o vibraciones anormales", "Lector de tarjeta", "Citofonía conectada a la recepción", "Prueba de citofonía", "Espejo", "Botoneras", "Paredes de cabina", "Piso", "Luces de emergencias"]}, {"area": "SISTEMA DE DETECCIÓN DE INCENDIOS", "items": ["Panel principal en funcionamiento", "Panel sin fallas", "Sensores de humo", "Sensores de gas", "Sensores de temperatura", "Integración con sistema de extinción de incendios", "Sistema conectado a ascensores en caso de emergencias", "Sistema conectado a válvula solenoide de gas", "Sistema conectado a sistema de presurización"]}, {"area": "COCINA", "items": ["Campana de cocina", "Ducto de cocina", "Extractor de campana de cocina", "Inyector de cocina", "Manta ignífuga", "Trampas de grasa", "Válvula solenoide de gas", "Acondicionamiento de freidora no mayor a 180 grados", "Freidora", "Estufa", "Plancha", "Equipos de refrigeración", "Máquina de hielo", "Lavavajillas", "Horno de convección", "Filtros de bebederos de agua", "Paredes", "Pisos", "Techos", "Orden y aseo"]}, {"area": "INSPECCIONES HABITACIONES", "items": ["Puerta principal", "Marco puerta principal", "Cierra puerta", "Bisagras", "Mirilla", "Verificación de funcionamiento de cerraduras y tarjetas", "Rotación de colchones (1, 2, 3 y 4)", "Cama y sofá cama", "Espejo", "A/C filtro", "Detección de humo", "Sprinkler (rociadores)", "Inspección de estado de blackout y cortinas", "Inspección de estabilidad de mobiliario", "Limpieza en general", "Televisor", "Control remoto TV", "Cajilla de seguridad", "Controlador de temperatura", "Iluminación", "Tomas e interruptores", "Puerta de baño", "Jambas de puertas", "Limpieza de filtros de ducha y lavamanos", "Verificación de caudal de agua. Lavamanos 4 l/m ducha 6 l/m", "Paredes", "Piso", "Techo", "Lavamanos", "Grifo lavamanos", "División de baño", "Regadera de ducha", "Control de olores / humedad", "Baños movilidad reducida", "Espejo de baño", "Sanitario", "Ruta de evacuación"]}, {"area": "INSPECCIONES PASILLOS DE HABITACIONES", "items": ["Buitrones", "Sensores de humo", "Sprinkler (rociadores)", "Ruta de evacuación y señaléticas", "Paredes", "Pisos/tapetes", "Techos", "Cuartos de planchado", "Luces de emergencias", "Estaciones manuales", "Gabinetes contra incendios", "Luces de pasillos", "Toma corrientes", "Válvulas y sensores de la RCI"]}, {"area": "INSPECCIONES ESCALERAS DE EVACUACIÓN N.º 1", "items": ["Puertas corta fuego", "Inspección de autocierre en puertas corta fuego", "Barra antipánico", "Señaléticas de evacuación", "Luz de emergencias", "Luz por sensores", "Aviso foto luminiscente de cada piso (español/inglés)", "Pasamanos", "Sistema de presurización"]}, {"area": "INSPECCIONES ESCALERAS DE EVACUACIÓN N.º 2", "items": ["Puertas corta fuego", "Inspección de autocierre en puertas corta fuego", "Barra antipánico", "Señaléticas", "Luz de emergencias", "Luz por sensores", "Aviso foto luminiscente de cada piso (español/inglés)", "Pasamanos", "Sistema de presurización"]}];
+const criticalWords = /incendio|contra incendios|extintor|rociador|sprinkler|evacuación|corta fuego|presurización|detección|gas|planta eléctrica|subestación|transformador|puesta a tierra|pararrayos|ascensor|bomba contra|hidrante|emergencias|legionella|hermeticidad|retie|aislamiento|tablero eléctrico/i;
+const mediumWords = /bomba|agua|calentador|hvac|aire acondicionado|ventilación|refrigeración|ups|cctv|cocina|eléctric|temperatura|tanque|válvula|anclaje|puerta eléctrica|cable|drenaje/i;
+let items=[], openAreas=new Set();
+sourceData.forEach((s,si)=>s.items.forEach((name,ii)=>{
+ let w=criticalWords.test(name)||/BOMBAS Y SISTEMA CONTRA INCENDIOS|PLANTA ELÉCTRICA|SUBESTACIÓN|SISTEMA DE DETECCIÓN|ESCALERAS DE EVACUACIÓN/.test(s.area)?5:(mediumWords.test(name)||/BOMBAS DE AGUA|CALENTADORES|HVAC|COMUNICACIONES|ASCENSORES|COCINA/.test(s.area)?3:1);
+ items.push({id:si+"-"+ii,area:s.area,name,weight:w,result:"",certificate:si===0?"": "NA",note:"",photo:""});
+}));
+const $=id=>document.getElementById(id);
+let db=null, activeRecordId=null, saveTimer=null, saving=false;
+const DB_NAME="PMP_HGM_AUDITORIAS", DB_VERSION=1, STORE="records";
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Este navegador no permite almacenamiento local avanzado.'));return}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function setSaveStatus(t){const el=$("saveStatus");if(el)el.textContent=t}
+function currentRecord(){return {id:activeRecordId||('pmp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),updatedAt:new Date().toISOString(),metadata:metadata(),items:items.map(x=>({...x}))}}
+function saveNow(){if(!db)return Promise.resolve();const rec=currentRecord();activeRecordId=rec.id;return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rec);tx.oncomplete=()=>{localStorage.setItem('pmp_hgm_active',activeRecordId);setSaveStatus('Guardado automáticamente · '+new Date().toLocaleTimeString());refreshRecordList();resolve()};tx.onerror=()=>{setSaveStatus('Error al guardar. Exporta un respaldo JSON.');reject(tx.error)}})}
+function scheduleSave(){if(!db)return;setSaveStatus('Guardando…');clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveNow().catch(()=>{}),350)}
+function getAllRecords(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+async function refreshRecordList(){if(!db)return;try{const records=(await getAllRecords()).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));const sel=$("savedRecords");if(!sel)return;const current=sel.value;sel.innerHTML='<option value="">Inspección actual</option>'+records.map(r=>{const m=r.metadata||{};const label=[m.hotel||'Hotel sin nombre',m.date||'Sin fecha',m.auditor||'Sin auditor'].join(' · ');return `<option value="${esc(r.id)}">${esc(label)}</option>`}).join('');if(records.some(r=>r.id===current))sel.value=current;else if(activeRecordId)sel.value=activeRecordId}catch(e){setSaveStatus('No se pudo listar los expedientes')}}
+function applyMetadata(m){if(!m)return;Object.entries(m).forEach(([k,v])=>{const el=$(k);if(el)el.value=v??''})}
+async function loadRecord(id){const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(id);return new Promise((resolve,reject)=>{req.onsuccess=()=>{if(!req.result){reject(new Error('No se encontró el expediente'));return}activeRecordId=req.result.id;items=items.map(base=>{const saved=req.result.items.find(x=>x.id===base.id);return saved?{...base,...saved}:{...base}});applyMetadata(req.result.metadata);render();recalc();localStorage.setItem('pmp_hgm_active',activeRecordId);setSaveStatus('Expediente abierto');refreshRecordList();resolve()};req.onerror=()=>reject(req.error)})}
+async function loadSelectedRecord(){const id=$("savedRecords").value;if(!id){alert('Selecciona un expediente guardado.');return}try{await saveNow();await loadRecord(id)}catch(e){alert('No se pudo abrir el expediente: '+e.message)}}
+async function newRecord(){if(!confirm('¿Crear una nueva auditoría independiente? La inspección actual quedará guardada.'))return;try{await saveNow();activeRecordId=null;items=items.map(x=>({...x,result:'',certificate:x.area==='DOCUMENTACIÓN'?'':'NA',note:'',photo:''}));['hotel','date','auditor','manager','maintenance'].forEach(id=>$(id).value='');$('visit').value='Programada';$('partial').value='0.5';render();recalc();await saveNow();$('savedRecords').value='';setSaveStatus('Nueva auditoría creada')}catch(e){alert('No se pudo crear la auditoría: '+e.message)}}
+async function deleteSelectedRecord(){const id=$('savedRecords').value;if(!id){alert('Selecciona primero un expediente guardado.');return}if(!confirm('¿Eliminar definitivamente este expediente y sus fotografías de este dispositivo?'))return;const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=async()=>{if(activeRecordId===id){activeRecordId=null;items=items.map(x=>({...x,result:'',certificate:x.area==='DOCUMENTACIÓN'?'':'NA',note:'',photo:''}));render();recalc()}await refreshRecordList();setSaveStatus('Expediente eliminado')};tx.onerror=()=>alert('No se pudo eliminar el expediente')}
+async function init(){sourceData.forEach(s=>{let o=document.createElement("option");o.value=s.area;o.textContent=s.area;$("areaFilter").appendChild(o)});render();recalc();try{await openDB();const last=localStorage.getItem('pmp_hgm_active');if(last){try{await loadRecord(last)}catch(e){activeRecordId=null}}await refreshRecordList();if(!activeRecordId)setSaveStatus('Listo · se guardará automáticamente');document.querySelectorAll('#hotel,#date,#auditor,#manager,#maintenance,#visit,#partial').forEach(el=>{el.addEventListener('input',scheduleSave);el.addEventListener('change',scheduleSave)});scheduleSave()}catch(e){setSaveStatus('Almacenamiento local no disponible; exporta respaldos JSON')}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const q=$("search").value.toLowerCase(), af=$("areaFilter").value, sf=$("statusFilter").value;
+ let shown=0, out="";
+ sourceData.forEach(s=>{
+  if(af&&af!==s.area)return;
+  let group=items.filter(x=>x.area===s.area && x.name.toLowerCase().includes(q));
+  if(sf)group=group.filter(x=>sf==="pending"?!x.result:x.result===sf);
+  if(!group.length)return;shown+=group.length;
+  const idx=items.findIndex(x=>x.area===s.area);
+  out+=`<div class="area"><div class="area-head" onclick="toggleArea('${esc(s.area)}')"><span>${esc(s.area)}</span><span class="badge">${group.length} ítems · ${openAreas.has(s.area)?"Ocultar":"Mostrar"}</span></div><div class="area-body" style="display:${openAreas.has(s.area)?"block":"none"}">`;
+  group.forEach(x=>{
+   out+=`<div class="item"><div class="item-title">${esc(x.name)}<div class="item-meta">Peso asignado: ${x.weight} · ${x.weight===5?"Alta":x.weight===3?"Media":"Baja"}${x.result==="N"&&x.weight===5?' · <span class="critical">INCUMPLIMIENTO CRÍTICO</span>':""}</div></div>
+   <div><label>Criticidad</label><select onchange="setVal('${x.id}','weight',this.value)"><option value="5" ${x.weight===5?"selected":""}>Alta (5)</option><option value="3" ${x.weight===3?"selected":""}>Media (3)</option><option value="1" ${x.weight===1?"selected":""}>Baja (1)</option></select>
+   <label style="margin-top:7px">Cumplimiento</label><select onchange="setVal('${x.id}','result',this.value)"><option value="" ${!x.result?"selected":""}>Pendiente</option><option value="C" ${x.result==="C"?"selected":""}>Cumple</option><option value="P" ${x.result==="P"?"selected":""}>Cumple parcial</option><option value="N" ${x.result==="N"?"selected":""}>No cumple</option><option value="NA" ${x.result==="NA"?"selected":""}>N/A</option></select></div>
+   <div><label>Certificado / documento</label><select onchange="setVal('${x.id}','certificate',this.value)"><option value="NA" ${x.certificate==="NA"?"selected":""}>N/A</option><option value="Y" ${x.certificate==="Y"?"selected":""}>Sí</option><option value="N" ${x.certificate==="N"?"selected":""}>No</option></select>
+   <label style="margin-top:7px">Observación</label><textarea placeholder="Hallazgo, evidencia o acción..." onchange="setVal('${x.id}','note',this.value)">${esc(x.note)}</textarea></div>
+   <div class="photo"><label>Fotografía (opcional)</label><input type="file" accept="image/*" capture="environment" onchange="photoFile('${x.id}',this)" style="max-width:100%;font-size:11px"><div id="photo-${x.id}" class="small muted">${x.photo?"Fotografía adjunta":"Sin fotografía"}</div></div></div>`;
+  });
+  out+="</div></div>";
+ });
+ $("checklist").innerHTML=out||'<p class="muted">No hay requisitos para este filtro.</p>';$("visibleCount").textContent=shown+" requisitos visibles";
+}
+function toggleArea(a){if(openAreas.has(a))openAreas.delete(a);else openAreas.add(a);render()}
+function setVal(id,k,v){let x=items.find(z=>z.id===id);if(!x)return;x[k]=k==="weight"?Number(v):v;recalc();if(k==="weight"||k==="result")render();scheduleSave()}
+function photoFile(id,input){const f=input.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const data=reader.result;const img=new Image();img.onload=()=>{try{const max=1600,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);const compressed=canvas.toDataURL('image/jpeg',0.78);attachPhoto(id,compressed)}catch(e){attachPhoto(id,data)}};img.onerror=()=>attachPhoto(id,data);img.src=data};reader.onerror=()=>alert('No se pudo leer la fotografía.');reader.readAsDataURL(f)}
+function attachPhoto(id,data){const x=items.find(z=>z.id===id);if(!x)return;x.photo=data;const el=$("photo-"+id);if(el)el.textContent="Fotografía adjunta · guardando";scheduleSave();setTimeout(()=>{if(el)el.textContent="Fotografía adjunta · guardada en este dispositivo"},700)}
+function recalc(){
+ const applicable=items.filter(x=>x.result&&x.result!=="NA"), denom=applicable.reduce((a,x)=>a+x.weight,0);
+ const partial=Number($("partial").value);
+ const points=applicable.reduce((a,x)=>a+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0);
+ const score=denom?100*points/denom:null, critical=items.filter(x=>x.weight===5&&x.result==="N"), na=items.filter(x=>x.result==="NA").length;
+ $("score").textContent=score===null?"—":score.toFixed(2)+"%";$("bar").style.width=(score||0)+"%";
+ $("evaluated").textContent=applicable.length+" / "+items.length;$("criticalCount").textContent=critical.length;$("naCount").textContent=na;
+ let cls=score===null?"Sin evaluaciones":score>=95?"Excelente":score>=85?"Bueno":score>=70?"Aceptable":score>=50?"Deficiente":"Crítico";
+ $("classification").textContent="Clasificación: "+cls;
+ $("criticalAlert").innerHTML=critical.length?`<div class="alert"><b>Alerta:</b> ${critical.length} incumplimiento(s) de criticidad alta. Revisar y gestionar con prioridad.</div>`:"";
+ let html="<table><thead><tr><th>Área</th><th>Evaluados</th><th>ICP</th><th>Alertas altas</th></tr></thead><tbody>";
+ sourceData.forEach(s=>{let a=items.filter(x=>x.area===s.area), ev=a.filter(x=>x.result&&x.result!=="NA"),d=ev.reduce((n,x)=>n+x.weight,0),p=ev.reduce((n,x)=>n+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0),sc=d?100*p/d:null,c=a.filter(x=>x.weight===5&&x.result==="N").length;
+ html+=`<tr><td>${esc(s.area)}</td><td>${ev.length}/${a.length}</td><td>${sc===null?"—":sc.toFixed(1)+"%"}</td><td>${c}</td></tr>`});
+ $("areaSummary").innerHTML=html+"</tbody></table>";
+}
+function metadata(){return {hotel:$("hotel").value,date:$("date").value,auditor:$("auditor").value,manager:$("manager").value,maintenance:$("maintenance").value,visit:$("visit").value,partial:$("partial").value}}
+function download(name,content,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function downloadJSON(){download("auditoria_PMP_"+( $("hotel").value||"hotel").replace(/[^a-z0-9]/gi,"_")+".json",JSON.stringify({metadata:metadata(),items},null,2),"application/json")}
+function downloadCSV(){let rows=[["Hotel","Fecha","Área","Requisito","Criticidad","Peso","Cumplimiento","Documento","Observación"],...items.map(x=>[$("hotel").value,$("date").value,x.area,x.name,x.weight===5?"Alta":x.weight===3?"Media":"Baja",x.weight,({C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"N/A"}[x.result]||"Pendiente"),({Y:"Sí",N:"No",NA:"N/A"}[x.certificate]||""),x.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("resultados_PMP.csv","\ufeff"+csv,"text/csv;charset=utf-8")}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.items))throw Error("Formato no válido");items.forEach(x=>{let y=d.items.find(z=>z.id===x.id);if(y)Object.assign(x,y)});if(d.metadata)Object.entries(d.metadata).forEach(([k,v])=>{let el=$(k);if(el)el.value=v});render();recalc();scheduleSave();alert("Respaldo cargado correctamente")}catch(err){alert("No se pudo importar: "+err.message)}};r.readAsText(f)}
+
+function generatePDFReport(){
+  const m=metadata();
+  const evaluated=items.filter(x=>x.result&&x.result!=="NA");
+  const denom=evaluated.reduce((a,x)=>a+x.weight,0), partial=Number(m.partial||0.5);
+  const earned=evaluated.reduce((a,x)=>a+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0);
+  const score=denom?100*earned/denom:null;
+  const critical=items.filter(x=>x.weight===5&&x.result==="N");
+  const status={C:"Cumple",P:"Cumple parcial",N:"No cumple",NA:"No aplica"};
+  const cert={Y:"Sí",N:"No",NA:"No aplica"};
+  const dateText=m.date?new Date(m.date+"T00:00:00").toLocaleDateString("es-CO"):"No registrada";
+  const rows=items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.area)}</td><td>${esc(x.name)}</td><td>${x.weight===5?"Alta":x.weight===3?"Media":"Baja"}</td><td>${status[x.result]||"Pendiente"}</td><td>${esc(cert[x.certificate]||"—")}</td><td>${esc(x.note||"—")}</td></tr>`).join("");
+  const evidence=items.filter(x=>x.photo).map(x=>`<article class="evidence"><h3>${esc(x.area)}</h3><p><b>${esc(x.name)}</b> · ${status[x.result]||"Pendiente"}</p><img src="${x.photo}" alt="Evidencia fotográfica"><p class="note">${esc(x.note||"Sin observación registrada")}</p></article>`).join("");
+  const areaRows=sourceData.map(a=>{const group=items.filter(x=>x.area===a.area),ev=group.filter(x=>x.result&&x.result!=="NA"),d=ev.reduce((n,x)=>n+x.weight,0),v=ev.reduce((n,x)=>n+x.weight*(x.result==="C"?1:x.result==="P"?partial:0),0),pct=d?`${(100*v/d).toFixed(1)}%`:"—";return `<tr><td>${esc(a.area)}</td><td>${ev.length}/${group.length}</td><td>${pct}</td><td>${group.filter(x=>x.weight===5&&x.result==="N").length}</td></tr>`}).join("");
+  const report=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe PMP - ${esc(m.hotel||"Hotel")}</title><style>
+  *{box-sizing:border-box}body{font:11px/1.4 Arial,sans-serif;color:#17212b;margin:0;padding:22px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 8px;color:#183b56;border-bottom:2px solid #183b56;padding-bottom:5px}.cover{background:#183b56;color:white;padding:22px;margin:-22px -22px 18px}.sub{color:#dbe7ef}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;margin:12px 0}.metric{display:inline-block;border:1px solid #ccd6df;padding:10px 14px;margin:4px 5px 4px 0;border-radius:6px;min-width:125px}.metric b{display:block;font-size:18px}.muted{color:#64748b}table{width:100%;border-collapse:collapse;font-size:9px}th,td{border:1px solid #d9e0e7;padding:5px;text-align:left;vertical-align:top}th{background:#edf2f6}.evidence{display:inline-block;vertical-align:top;width:48%;margin:0 1% 14px 0;padding:8px;border:1px solid #d9e0e7;border-radius:6px;break-inside:avoid}.evidence img{display:block;max-width:100%;max-height:340px;object-fit:contain;margin:6px auto}.evidence h3{font-size:11px;margin:0}.note{color:#475569;margin:4px 0}.pagebreak{break-before:page}.signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:55px}.sign{border-top:1px solid #333;padding-top:6px;text-align:center}.small{font-size:9px}@page{size:A4;margin:14mm}@media print{body{padding:0}.cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}}
+  </style></head><body><header class="cover"><h1>PMP - AUDITORÍA HOTELERA HGM</h1><p class="sub">INFORME DE INSPECCIÓN Y SEGUIMIENTO</p><p>${esc(m.hotel||"Hotel no especificado")} · ${dateText}</p></header>
+  <h2>1. Información general</h2><div class="meta"><div><b>Hotel / sede:</b> ${esc(m.hotel||"No registrado")}</div><div><b>Fecha:</b> ${dateText}</div><div><b>Auditor:</b> ${esc(m.auditor||"No registrado")}</div><div><b>Gerente / responsable:</b> ${esc(m.manager||"No registrado")}</div><div><b>Encargado de mantenimiento:</b> ${esc(m.maintenance||"No registrado")}</div><div><b>Tipo de inspección:</b> ${esc(m.visit||"No registrado")}</div></div>
+  <h2>2. Resumen ejecutivo</h2><div class="metric"><span class="muted">Cumplimiento ponderado</span><b>${score===null?"—":score.toFixed(2)+"%"}</b></div><div class="metric"><span class="muted">Puntos evaluados</span><b>${evaluated.length}/${items.length}</b></div><div class="metric"><span class="muted">Incumplimientos críticos</span><b>${critical.length}</b></div><div class="metric"><span class="muted">Evidencias fotográficas</span><b>${items.filter(x=>x.photo).length}</b></div><p><b>Clasificación:</b> ${score===null?"Sin evaluaciones":score>=95?"Excelente":score>=85?"Bueno":score>=70?"Aceptable":score>=50?"Deficiente":"Crítico"}</p>
+  <h2>3. Resultado por área</h2><table><thead><tr><th>Área</th><th>Evaluados</th><th>ICP</th><th>Alertas altas</th></tr></thead><tbody>${areaRows}</tbody></table>
+  <h2>4. Evaluación detallada de los 292 puntos</h2><table><thead><tr><th>#</th><th>Área</th><th>Requisito</th><th>Criticidad</th><th>Resultado</th><th>Documento</th><th>Observación</th></tr></thead><tbody>${rows}</tbody></table>
+  <section class="pagebreak"><h2>5. Anexo fotográfico - Todas las evidencias</h2>${evidence||"<p>No se adjuntaron fotografías en esta inspección.</p>"}</section>
+  <h2>6. Firmas y validación</h2><div class="signatures"><div class="sign">Auditor</div><div class="sign">Gerente / responsable</div><div class="sign">Encargado de mantenimiento</div></div><p class="small muted">Documento generado desde el simulador PMP - Auditoría Hotelera HGM. El resultado depende de los datos registrados durante la inspección.</p>
+  </body></html>`;
+ const reportWithActions=report.replace(
+  "</body>",
+  `<div class="no-print" style="position:sticky;top:0;background:#fff;padding:15px;text-align:center;border-bottom:1px solid #ccc;z-index:9999">
+    <button onclick="window.print()" style="background:#183b56;color:white;padding:14px 24px;border:0;border-radius:8px;font-size:16px;font-weight:bold">
+      Imprimir / Guardar como PDF
+    </button>
+    <p style="font-size:12px;color:#555">Si el informe se abrió dentro de PMP, usa el menú Compartir del navegador para abrirlo en Safari. Luego selecciona Imprimir y guarda el PDF en Archivos.</p>
+  </div></body>`
+);
+// Abrir el informe como un documento independiente. En iOS, el enlace externo
+// permite que la aplicación instalada entregue el documento al navegador.
+const reportBlob=new Blob([reportWithActions],{type:"text/html;charset=utf-8"});
+const reportUrl=URL.createObjectURL(reportBlob);
+const link=document.createElement("a");
+link.href=reportUrl;
+link.target="_blank";
+link.rel="noopener";
+link.style.display="none";
+document.body.appendChild(link);
+link.click();
+link.remove();
+setTimeout(()=>URL.revokeObjectURL(reportUrl),60000);
+}
+
+function goToRecords(){const panel=$("dossierPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});}
+function toggleMoreOptions(button,forceClose=false){const menu=$("moreOptions");if(!menu)return;const willOpen=!menu.classList.contains("hidden")?false:true;if(forceClose||!menu.classList.contains("hidden")){menu.classList.add("hidden");if(button)button.setAttribute("aria-expanded","false");}else{menu.classList.remove("hidden");if(button)button.setAttribute("aria-expanded","true");}}
+async function saveChanges(){
+ if(!db){alert("El almacenamiento todavía no está disponible. Espera unos segundos e inténtalo nuevamente.");return;}
+ try{await saveNow();alert("Los cambios se guardaron correctamente en este dispositivo.");}
+ catch(e){alert("No fue posible guardar los cambios. Crea un respaldo de seguridad antes de salir.");}
+}
+function requestExit(){ $("exitModal").classList.remove("hidden"); }
+function closeExitModal(){ $("exitModal").classList.add("hidden"); }
+async function saveAndExit(){
+ try{await saveNow();closeExitModal();alert("Los cambios quedaron guardados correctamente. Ahora puedes cerrar la pestaña o la aplicación PMP.");}
+ catch(e){alert("No se pudieron guardar los cambios. No cierres PMP; inténtalo nuevamente o crea un respaldo de seguridad.");}
+}
+function exitWithoutSaving(){
+ if(!confirm("¿Seguro que deseas salir sin guardar los cambios pendientes?"))return;
+ clearTimeout(saveTimer);closeExitModal();
+ alert("Puedes cerrar la pestaña o la aplicación PMP.");
+}
+window.addEventListener("beforeunload",function(e){
+ if(saveTimer){clearTimeout(saveTimer);e.preventDefault();e.returnValue="";}
+});
+function resetEval(){if(!confirm("¿Limpiar todas las evaluaciones, observaciones y fotografías? Se conservarán los requisitos y pesos."))return;items.forEach(x=>{x.result="";x.certificate=x.area==="DOCUMENTACIÓN"?"":"NA";x.note="";x.photo=""});render();recalc();scheduleSave()}
+init();
+</script></body></html>
