@@ -236,23 +236,17 @@ const shareButton=document.createElement("button");
 shareButton.type="button";
 shareButton.textContent="Compartir informe PDF";
 shareButton.style.cssText="background:#16a34a;color:#fff;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
-shareButton.textContent="Abrir informe en Safari";
+shareButton.textContent="Crear PDF / Compartir";
 shareButton.onclick=()=>{
   try{
-    if(!reportWithActions||!reportWithActions.trim())throw new Error("El informe no está disponible.");
-    const reportBlob=new Blob([reportWithActions],{type:"text/html;charset=utf-8"});
-    const reportUrl=URL.createObjectURL(reportBlob);
-    const link=document.createElement("a");
-    link.href=reportUrl;
-    link.target="_blank";
-    link.rel="noopener";
-    link.style.display="none";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(reportUrl),120000);
+    if(!frame||!frame.contentWindow||!frame.contentDocument||!frame.contentDocument.body){
+      throw new Error("El informe todavía no está listo.");
+    }
+    const w=frame.contentWindow;
+    w.focus();
+    w.print();
   }catch(error){
-    alert("No se pudo abrir el informe en Safari: "+(error.message||"error desconocido"));
+    alert("No se pudo abrir la opción para crear el PDF: "+(error.message||"error desconocido"));
   }
 };
 const closeButton=document.createElement("button");
