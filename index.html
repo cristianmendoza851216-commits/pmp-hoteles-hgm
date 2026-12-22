@@ -232,12 +232,61 @@ printButton.type="button";
 printButton.textContent="Imprimir / Guardar PDF";
 printButton.style.cssText="background:#fff;color:#183b56;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
 printButton.onclick=()=>{try{const w=frame.contentWindow;w.focus();w.print();}catch(e){alert("No fue posible abrir la impresión. Usa el menú Compartir del navegador.");}};
+const shareButton=document.createElement("button");
+shareButton.type="button";
+shareButton.textContent="Compartir informe PDF";
+shareButton.style.cssText="background:#16a34a;color:#fff;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
+shareButton.onclick=async()=>{
+  const originalText=shareButton.textContent;
+  shareButton.disabled=true;
+  shareButton.textContent="Preparando PDF...";
+  try{
+    if(!window.html2pdf){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js";
+        script.onload=resolve;
+        script.onerror=()=>reject(new Error("No se pudo cargar el generador PDF. Verifica la conexión a internet."));
+        document.head.appendChild(script);
+      });
+    }
+    const safeHotel=String(m.hotel||"Hotel").replace(/[^a-z0-9_-]/gi,"_");
+    const filename="Informe_PMP_"+safeHotel+"_"+(m.date||"sin_fecha")+".pdf";
+    const target=frame.contentDocument&&frame.contentDocument.body;
+    if(!target)throw new Error("El informe todavía no está listo. Inténtalo nuevamente.");
+    const blob=await window.html2pdf().set({
+      margin:[10,10,12,10],
+      filename,
+      image:{type:"jpeg",quality:0.96},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+      pagebreak:{mode:["css","legacy"]}
+    }).from(target).outputPdf("blob");
+    const file=new File([blob],filename,{type:"application/pdf"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Informe de auditoría PMP",text:"Informe de auditoría hotelera."});
+    }else{
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      alert("El PDF se descargó. Ábrelo desde Archivos para compartirlo por WhatsApp o correo.");
+    }
+  }catch(error){
+    if(error&&error.name==="AbortError")return;
+    alert("No se pudo compartir el PDF: "+(error.message||"error desconocido")+". Puedes usar Imprimir / Guardar PDF como alternativa.");
+  }finally{
+    shareButton.disabled=false;
+    shareButton.textContent=originalText;
+  }
+};
 const closeButton=document.createElement("button");
 closeButton.type="button";
 closeButton.textContent="Volver al checklist";
 closeButton.style.cssText="background:#e8eef3;color:#183b56;padding:11px 16px;border:0;border-radius:7px;font-weight:bold;";
 closeButton.onclick=()=>viewer.remove();
-toolbar.append(printButton,closeButton);
+toolbar.append(shareButton,printButton,closeButton);
 const frame=document.createElement("iframe");
 frame.title="Informe de auditoría PMP";
 frame.style.cssText="border:0;flex:1 1 auto;width:100%;min-height:0;background:#fff;";
