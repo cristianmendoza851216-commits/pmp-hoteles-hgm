@@ -338,13 +338,24 @@ shareButton.onclick=async()=>{
     doc.addPage();addHeader("ANEXO FOTOGRÁFICO");section("4. Evidencias fotográficas");
     const photos=items.filter(x=>x.photo);
     if(!photos.length){doc.setFontSize(9);doc.text("No se adjuntaron fotografías en esta inspección.",M,y);}
+    // Cada fila de evidencias crece según el nombre y la observación más largos; con textos cortos mide 70 mm.
+    const nameLH=7*1.15*25.4/72,noteLH=6.5*1.15*25.4/72,maxCardH=H-8-35;
+    const measure=(x,width)=>{doc.setFont("helvetica","normal");doc.setFontSize(7);const name=doc.splitTextToSize(String(x.name||""),width);doc.setFontSize(6.5);return {name,note:doc.splitTextToSize(String(x.note||"Sin observación registrada"),width)};};
+    let rowH=70,nameExtra=0,rowText=[];
     for(let i=0;i<photos.length;i++){
       const x=photos[i];const col=i%2; if(i>0&&col===0)y+=0; const cardW=(W-2*M-8)/2,cardX=M+col*(cardW+8);
-      if(col===0&&y>H-78){doc.addPage();addHeader("ANEXO FOTOGRÁFICO (continuación)");}
-      const top=y;doc.setDrawColor(210,218,226);doc.roundedRect(cardX,top,cardW,70,2,2);doc.setFont("helvetica","bold");doc.setFontSize(7);doc.text(String(x.area||""),cardX+3,top+5,{maxWidth:cardW-6});doc.setFont("helvetica","normal");doc.text(String(x.name||""),cardX+3,top+10,{maxWidth:cardW-6});
-      try{const fmt=String(x.photo).startsWith("data:image/png")?"PNG":"JPEG";const props=doc.getImageProperties(x.photo);const maxW=cardW-6,maxH=42,scale=Math.min(maxW/props.width,maxH/props.height);const imgW=props.width*scale,imgH=props.height*scale;doc.addImage(x.photo,fmt,cardX+(cardW-imgW)/2,top+14+(maxH-imgH)/2,imgW,imgH,undefined,"FAST");}catch(e){doc.setFontSize(7);doc.text("No fue posible insertar esta fotografía.",cardX+4,top+30);}
-      doc.setFontSize(6.5);doc.text("Resultado: "+(status[x.result]||"Pendiente"),cardX+3,top+60);doc.text(String(x.note||"Sin observación registrada"),cardX+3,top+65,{maxWidth:cardW-6});
-      if(col===1||i===photos.length-1)y=top+76;
+      if(col===0){
+        rowText=photos.slice(i,i+2).map(p=>measure(p,cardW-6));
+        nameExtra=(Math.max(...rowText.map(t=>t.name.length))-1)*nameLH;
+        const maxLines=Math.floor((maxCardH-70-nameExtra)/noteLH)+2;
+        rowText.forEach(t=>{if(t.note.length>maxLines)t.note=[...t.note.slice(0,maxLines-1),"… Texto completo en la evaluación detallada."];});
+        rowH=70+nameExtra+Math.max(0,Math.max(...rowText.map(t=>t.note.length))-2)*noteLH;
+      }
+      if(col===0&&y+rowH>H-8){doc.addPage();addHeader("ANEXO FOTOGRÁFICO (continuación)");}
+      const top=y;doc.setDrawColor(210,218,226);doc.roundedRect(cardX,top,cardW,rowH,2,2);doc.setFont("helvetica","bold");doc.setFontSize(7);doc.text(String(x.area||""),cardX+3,top+5,{maxWidth:cardW-6});doc.setFont("helvetica","normal");doc.text(rowText[col].name,cardX+3,top+10);
+      try{const fmt=String(x.photo).startsWith("data:image/png")?"PNG":"JPEG";const props=doc.getImageProperties(x.photo);const maxW=cardW-6,maxH=42,scale=Math.min(maxW/props.width,maxH/props.height);const imgW=props.width*scale,imgH=props.height*scale;doc.addImage(x.photo,fmt,cardX+(cardW-imgW)/2,top+14+nameExtra+(maxH-imgH)/2,imgW,imgH,undefined,"FAST");}catch(e){doc.setFontSize(7);doc.text("No fue posible insertar esta fotografía.",cardX+4,top+30+nameExtra);}
+      doc.setFontSize(6.5);doc.text("Resultado: "+(status[x.result]||"Pendiente"),cardX+3,top+60+nameExtra);doc.text(rowText[col].note,cardX+3,top+65+nameExtra);
+      if(col===1||i===photos.length-1)y=top+rowH+6;
     }
     if(y>H-35){doc.addPage();addHeader("FIRMAS Y VALIDACIÓN");}else{y+=8;section("5. Firmas y validación");}
     const sigY=Math.max(y+15,55);["Auditor","Gerente / responsable","Encargado de mantenimiento"].forEach((t,i)=>{const sx=M+i*62;doc.line(sx,sigY,sx+48,sigY);doc.setFontSize(7);doc.text(t,sx,sigY+5);});
