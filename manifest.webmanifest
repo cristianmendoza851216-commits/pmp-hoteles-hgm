@@ -1,6 +1,6 @@
 {
   "name": "PMP - Auditoría Hotelera HGM",
-  "short_name": "PMP Auditoría HGM",
+  "short_name": "PMP Auditoría Hotelera",
   "description": "Simulador de inspecciones y auditoría hotelera HGM",
   "lang": "es-CO",
   "start_url": "./",
