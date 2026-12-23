@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520" role="img" aria-labelledby="t d">
+<title id="t">PMP Auditoría Hotelera HGM</title><desc id="d">Edificio hotelero inspeccionado con lupa y lista de verificación.</desc>
+<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#12395f"/><stop offset="1" stop-color="#071f3d"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#71869a"/><stop offset="1" stop-color="#263f59"/></linearGradient></defs>
+<g stroke-linejoin="round">
+<path fill="#dce3e9" stroke="#8a9aaa" stroke-width="5" d="M45 180 105 145 105 85 255 35 345 85 345 300 45 300Z"/>
+<path fill="url(#navy)" stroke="#102f50" stroke-width="5" d="M105 85 255 35 255 290 105 290Z"/>
+<path fill="#254c70" d="M255 95 345 125 345 300 255 290Z"/>
+<g fill="#f7fafc"><path d="M130 105h32v35h-32zM184 87h32v35h-32zM130 163h32v35h-32zM184 145h32v35h-32zM130 221h32v35h-32zM184 203h32v35h-32z"/><path d="M278 140h25v30h-25zM315 151h17v27h-17zM278 194h25v30h-25zM315 205h17v27h-17z"/></g>
+<path fill="#fff" stroke="#73879a" stroke-width="4" d="M130 290h92v-68h-92z"/><path fill="#a9bac8" d="M151 238h50v52h-50z"/><path fill="#fff" stroke="#73879a" stroke-width="4" d="M35 300h325v16H35z"/>
+<g transform="rotate(9 282 260)"><circle cx="278" cy="238" r="102" fill="#fff" stroke="url(#glass)" stroke-width="18"/><circle cx="278" cy="238" r="84" fill="#f8fafc" stroke="#cbd5df" stroke-width="3"/><path d="M335 310 392 383" stroke="#203f60" stroke-width="30" stroke-linecap="round"/><path d="M335 310 392 383" stroke="#6c8298" stroke-width="9" stroke-linecap="round"/><rect x="234" y="177" width="89" height="108" rx="8" fill="#fff" stroke="#536b82" stroke-width="6"/><path d="M258 177v-12a9 9 0 0 1 18 0v12" fill="none" stroke="#536b82" stroke-width="6"/><g fill="none" stroke="#4a9b38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="m248 210 9 9 17-20m-26 43 9 9 17-20m-26 43 9 9 17-20"/></g><path d="M285 211h25m-25 42h25m-25 42h25" stroke="#71869a" stroke-width="6" stroke-linecap="round"/></g>
+<path d="M70 335h280" stroke="#9aa9b7" stroke-width="3"/>
+<text x="210" y="414" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="800" letter-spacing="5" fill="#092b52">PMP</text>
+<path d="M72 438h276" stroke="#aab6c1" stroke-width="3"/><path d="m193 435 12 12 24-29" fill="none" stroke="#4a9b38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210" y="474" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1.2" fill="#173653">AUDITORÍA HOTELERA</text>
+<text x="210" y="504" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" letter-spacing="7" fill="#718294">HGM</text>
+</g></svg>

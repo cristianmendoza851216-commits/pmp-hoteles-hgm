@@ -9,6 +9,6 @@
   "background_color": "#f3f6f9",
   "theme_color": "#092b52",
   "icons": [
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "pmp-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]
 }
