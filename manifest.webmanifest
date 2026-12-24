@@ -1,7 +1,7 @@
 {
   "name": "PMP - Auditoría Hotelera HGM",
   "short_name": "PMP Auditoría Hotelera",
-  "description": "Simulador de inspecciones y auditoría hotelera HGM",
+  "description": "Inspección y auditoría hotelera",
   "lang": "es-CO",
   "start_url": "./",
   "scope": "./",
@@ -9,7 +9,7 @@
   "background_color": "#f3f6f9",
   "theme_color": "#092b52",
   "icons": [
-    {"src": "icono-auditoria-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-    {"src": "icono-auditoria-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "icono-cmb-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "icono-cmb-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }
